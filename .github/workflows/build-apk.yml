@@ -1,0 +1,95 @@
+name: Build Android APK (Free)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          npm install
+          pip install pillow
+
+      - name: Generate web icons from embedded icon
+        run: |
+          python3 - << 'EOF'
+          import os, re, base64, io
+          from PIL import Image
+          with open("www/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          m = re.search(r'data:image/png;base64,([A-Za-z0-9+/=]+)', html)
+          if m:
+              im = Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert("RGBA")
+              os.makedirs("www/icons", exist_ok=True)
+              im.resize((192, 192), Image.LANCZOS).save("www/icons/icon-192.png")
+              im.resize((512, 512), Image.LANCZOS).save("www/icons/icon-512.png")
+              im.save("icon_src.png")
+          EOF
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Generate Android launcher icons
+        run: |
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+          if os.path.exists("icon_src.png"):
+              im = Image.open("icon_src.png").convert("RGBA")
+              sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+              for name, sz in sizes.items():
+                  d = f"android/app/src/main/res/mipmap-{name}"
+                  os.makedirs(d, exist_ok=True)
+                  r = im.resize((sz, sz), Image.LANCZOS)
+                  r.save(f"{d}/ic_launcher.png")
+                  r.save(f"{d}/ic_launcher_foreground.png")
+                  mask = Image.new("L", (sz, sz), 0)
+                  ImageDraw.Draw(mask).ellipse((0, 0, sz-1, sz-1), fill=255)
+                  rnd = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+                  rnd.paste(r, (0, 0), mask)
+                  rnd.save(f"{d}/ic_launcher_round.png")
+          EOF
+
+      - name: Enable Internet and Camera permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <application/' "$MANIFEST"
+          grep -q 'android.permission.CAMERA' "$MANIFEST" || sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' "$MANIFEST"
+
+      - name: Sync web assets
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftar-al-mashari3-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
