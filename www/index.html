@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b35">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دفتر المشاريع">
+<link rel="manifest" href="manifest.json">
+<title>دفتر المشاريع الهندسية</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#71817b;--green:#173b35;--mint:#e4f1eb;--line:#e3eae6;--gold:#c99b42;--red:#b94b45;--ai:#1f6f63;--ai-bg:#e6f4f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(120deg,#173b35,#286257);color:white;padding:18px 18px 16px}
+.headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+header h1{font-size:21px;margin:0 0 5px}
+header p{margin:0;color:#d6e8e1;font-size:12.5px}
+.headtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.netpill{font-size:11px;padding:4px 9px;border-radius:999px;background:#ffffff24;color:#e8f5ef;white-space:nowrap}
+.netpill.off{background:#b94b4540;color:#ffe2e0}
+.iconbtn{border:1px solid #ffffff44;background:#ffffff1c;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;font-weight:bold;white-space:nowrap}
+.wrap{max-width:980px;margin:auto;padding:16px}
+.topline{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.topline h2{font-size:18px;margin:0}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:#fff;font-weight:bold;cursor:pointer;font-size:13px}
+.btn.secondary{background:var(--mint);color:var(--green)}
+.btn.ai{background:linear-gradient(120deg,#1f6f63,#2e8f7d);color:#fff}
+.btn.danger{background:#fae9e7;color:var(--red)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 13px}
+.tab{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--muted);padding:10px 13px;border-radius:11px;cursor:pointer;font-size:13px}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 3px 12px #183b3510}
+.stat{font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:bold;margin-top:7px}
+.section{margin:14px 0}
+.list{display:grid;gap:9px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row strong{display:block}
+.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.pill{background:var(--mint);color:var(--green);padding:5px 9px;border-radius:20px;font-size:12px;white-space:nowrap}
+.pill.gold{background:#fbf2de;color:#8c681f}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.small{font-size:12px;padding:7px 10px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:65px;resize:vertical}
+.full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#10221fc0;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.modal.show{display:flex}
+.dialog{background:white;border-radius:17px;padding:18px;width:min(620px,100%);max-height:92vh;overflow:auto}
+.dialog h3{margin:0 0 12px;font-size:17px}
+.foot{display:flex;gap:8px;margin-top:15px}
+.foot button{flex:1}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.hidden{display:none!important}
+.project{cursor:pointer}
+.back{background:none;border:0;color:var(--green);font-weight:bold;cursor:pointer;padding:0 0 10px;font-size:14px}
+.aibox{background:var(--ai-bg);border:1px solid #c3e2db;border-radius:13px;padding:12px;margin-bottom:12px}
+.aibox strong{color:var(--green);display:block;margin-bottom:4px;font-size:13px}
+.status{padding:9px 11px;border-radius:9px;background:#eef5f2;color:var(--green);font-size:12px;margin-top:9px;line-height:1.45}
+.status.err{background:#fae9e7;color:var(--red)}
+.scanitem{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fcfdfd;margin-bottom:10px}
+.scanhead{display:flex;gap:10px;align-items:center;margin-bottom:9px}
+.thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex-shrink:0}
+.totalbar{display:flex;justify-content:space-between;align-items:center;background:var(--mint);color:var(--green);padding:11px 13px;border-radius:11px;font-weight:bold;margin:10px 0}
+.hint{font-size:11.5px;color:var(--muted);background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:9px 11px;line-height:1.5;margin-top:8px}
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr 1fr}
+  .formgrid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .big{font-size:18px}
+  .wrap{padding:12px}
+  .headrow{flex-direction:column}
+  .headtools{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap headrow" style="padding-top:0;padding-bottom:0">
+    <div>
+      <h1>دفتر المشاريع الهندسية</h1>
+      <p>إدارة المشاريع والمقاولين والدفعات والعمال والجرد الذكي للفواتير</p>
+    </div>
+    <div class="headtools">
+      <span id="netBadge" class="netpill">متصل بالإنترنت</span>
+      <button class="iconbtn" onclick="openAISettings()">⚙️ إعدادات AI</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="home">
+    <div class="topline">
+      <h2>مشاريعي</h2>
+      <button class="btn" onclick="openProject()">＋ مشروع جديد</button>
+    </div>
+    <div id="projectList" class="grid"></div>
+  </div>
+
+  <div id="inside" class="hidden">
+    <button class="back" onclick="goHome()">‹ كل المشاريع</button>
+    <div class="topline">
+      <h2 id="projectTitle"></h2>
+      <button class="btn secondary" onclick="editProject()">تعديل الاسم</button>
+    </div>
+    <div class="grid section" id="summary"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="contractors">المقاولون</button>
+      <button class="tab" data-tab="workers">العمال</button>
+      <button class="tab" data-tab="invoices">الفواتير والجرد الذكي</button>
+    </div>
+
+    <section id="contractors" class="pane">
+      <div class="topline"><h2>المقاولون والمتعهدون</h2><button class="btn" onclick="openContractor()">＋ إضافة</button></div>
+      <div id="contractorList" class="list"></div>
+    </section>
+
+    <section id="workers" class="pane hidden">
+      <div class="topline"><h2>سجل العمال الأسبوعي</h2><button class="btn" onclick="openWorker()">＋ تسجيل أسبوع</button></div>
+      <div id="workerList" class="list"></div>
+    </section>
+
+    <section id="invoices" class="pane hidden">
+      <div class="topline">
+        <h2>الفواتير</h2>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn ai" onclick="openQuickScan()">📷 جرد سريع بالكاميرا (AI)</button>
+          <button class="btn" onclick="openInvoice()">＋ فاتورة</button>
+        </div>
+      </div>
+      <div id="invoiceList" class="list"></div>
+    </section>
+  </div>
+
+  <p class="muted" style="text-align:center;margin:24px 0 10px">البيانات محفوظة محلياً على جهازك. الصور تُضغط تلقائياً لتوفير المساحة، ويُنصح بتصدير نسخة احتياطية دورياً.</p>
+  <div style="text-align:center">
+    <button class="btn secondary" onclick="exportData()">تصدير نسخة احتياطية</button>
+    <button class="btn secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+    <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+  </div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="dialog">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="foot">
+      <button class="btn" id="saveBtn">حفظ</button>
+      <button class="btn secondary" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='engineering_projects_v1';
+const AI_KEY='engineering_ai_settings_v1';
+const cats=['كهرباء','صحي','دهان','سيراميك','مواد طينية','بلور','أخرى'];
+
+let db=JSON.parse(localStorage.getItem(KEY)||'{"projects":[]}');
+let aiCfg=Object.assign({
+  provider:'gemini',
+  geminiKey:'',
+  geminiModel:'gemini-3.5-flash-lite',
+  customUrl:'https://api.openai.com/v1/chat/completions',
+  customKey:'',
+  customModel:'gpt-4o-mini',
+  currency:'ل.س'
+}, JSON.parse(localStorage.getItem(AI_KEY)||'{}'));
+
+let current=null, saveAction=null, scanQueue=[];
+
+const money=n=>Number(n||0).toLocaleString('ar-SY',{maximumFractionDigits:2})+' '+(aiCfg.currency||'ل.س');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const persist=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(db));}
+  catch(e){alert('مساحة التخزين ممتلئة! صدّر نسخة احتياطية أو احذف بعض الصور القديمة.');}
+};
+const saveAiCfg=()=>localStorage.setItem(AI_KEY,JSON.stringify(aiCfg));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function project(){return db.projects.find(x=>x.id===current)}
+
+function updateNetBadge(){
+  const b=document.getElementById('netBadge');
+  if(navigator.onLine){b.textContent='● متصل بالإنترنت';b.classList.remove('off');}
+  else{b.textContent='○ بدون إنترنت';b.classList.add('off');}
+}
+window.addEventListener('online',updateNetBadge);
+window.addEventListener('offline',updateNetBadge);
+updateNetBadge();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+function goHome(){
+  current=null;
+  home.classList.remove('hidden');
+  inside.classList.add('hidden');
+  renderProjects();
+}
+function renderProjects(){
+  projectList.innerHTML=db.projects.length
+    ? db.projects.map(p=>`<article class="card project" onclick="enter('${p.id}')"><div class="row"><strong>${esc(p.name)}</strong><span class="pill">فتح المشروع ←</span></div><div class="sub">${p.contractors.length} متعهد · ${p.invoices.length} فاتورة · ${p.workers.length} سجل عمال</div></article>`).join('')
+    : '<div class="card empty full">لا توجد مشاريع بعد. اضغط «مشروع جديد» للبدء.</div>';
+}
+function enter(id){
+  current=id;
+  home.classList.add('hidden');
+  inside.classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.querySelectorAll('.pane').forEach((p,i)=>p.classList.toggle('hidden',i!==0));
+  render();
+}
+function render(){
+  let p=project(); if(!p)return;
+  projectTitle.textContent=p.name;
+  let paid=p.contractors.reduce((s,c)=>s+c.payments.reduce((a,x)=>a+ +x.amount,0),0);
+  let inv=p.invoices.reduce((s,x)=>s+ +x.amount,0);
+  let w=p.workers.reduce((s,x)=>s+ +x.total,0);
+  summary.innerHTML=`
+    <div class="card"><div class="stat">إجمالي دفعات المقاولين</div><div class="big">${money(paid)}</div></div>
+    <div class="card"><div class="stat">إجمالي الفواتير</div><div class="big">${money(inv)}</div></div>
+    <div class="card"><div class="stat">مستحقات العمال المسجلة</div><div class="big">${money(w)}</div></div>
+    <div class="card"><div class="stat">عدد المقاولين</div><div class="big">${p.contractors.length}</div></div>`;
+  renderContractors(); renderWorkers(); renderInvoices();
+}
+
+function openModal(title,body,fn,saveLabel='حفظ'){
+  modalTitle.textContent=title;
+  modalBody.innerHTML=body;
+  saveAction=fn;
+  saveBtn.textContent=saveLabel;
+  saveBtn.disabled=false;
+  modal.classList.add('show');
+}
+function closeModal(){modal.classList.remove('show');saveAction=null}
+saveBtn.onclick=()=>{if(saveAction)saveAction()};
+function field(label,name,type='text',value='',extra=''){
+  return `<div><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;
+}
+function val(n){return modalBody.querySelector(`[name="${n}"]`)?.value?.trim()||''}
+
+function openAISettings(){
+  openModal('إعدادات الذكاء الصناعي وقراءة الفواتير',`
+    <div class="formgrid">
+      <div class="full">
+        <label>محرك قراءة الفواتير</label>
+        <select name="provider" id="aiProv" onchange="toggleAiFields()">
+          <option value="gemini" ${aiCfg.provider==='gemini'?'selected':''}>Gemini AI (دقة عالية — مفتاح مجاني من Google AI Studio)</option>
+          <option value="tesseract" ${aiCfg.provider==='tesseract'?'selected':''}>OCR محلي (Tesseract.js — بدون مفتاح)</option>
+          <option value="openai" ${aiCfg.provider==='openai'?'selected':''}>API متوافق مع OpenAI (مخصص)</option>
+        </select>
+      </div>
+      <div class="full ai-g">
+        ${field('مفتاح Gemini API (يُحفظ على جهازك فقط)','geminiKey','password',aiCfg.geminiKey,'placeholder="AIza..."')}
+      </div>
+      <div class="full ai-g">
+        <label>نموذج Gemini (مجاني عبر AI Studio)</label>
+        <select name="geminiModel">
+          <option value="gemini-3.5-flash-lite" ${aiCfg.geminiModel==='gemini-3.5-flash-lite'?'selected':''}>gemini-3.5-flash-lite (الأسرع — مناسب للفواتير الواضحة)</option>
+          <option value="gemini-3.8-flash" ${aiCfg.geminiModel==='gemini-3.8-flash'?'selected':''}>gemini-3.8-flash (أعلى دقة للفواتير المكتوبة بخط اليد)</option>
+        </select>
+      </div>
+      <div class="full ai-o hidden">
+        ${field('رابط API (Endpoint)','customUrl','text',aiCfg.customUrl)}
+      </div>
+      <div class="ai-o hidden">
+        ${field('مفتاح API','customKey','password',aiCfg.customKey)}
+      </div>
+      <div class="ai-o hidden">
+        ${field('اسم النموذج','customModel','text',aiCfg.customModel)}
+      </div>
+      <div class="full">
+        ${field('رمز العملة','currency','text',aiCfg.currency||'ل.س')}
+      </div>
+    </div>
+    <div class="hint">
+      <b>كيف تحصل على مفتاح Gemini المجاني؟</b><br>
+      افتح <b>aistudio.google.com</b> ← سجّل دخول بحساب Google ← اضغط <b>Get API key</b> ← انسخ المفتاح والصقه هنا.<br>
+      إذا لم يتوفر لديك مفتاح الآن، اختر <b>OCR محلي (Tesseract.js)</b> ليعمل مباشرة بدون مفتاح.
+    </div>
+  `,()=>{
+    aiCfg.provider=val('provider')||'gemini';
+    aiCfg.geminiKey=val('geminiKey');
+    aiCfg.geminiModel=val('geminiModel')||'gemini-3.5-flash-lite';
+    aiCfg.customUrl=val('customUrl');
+    aiCfg.customKey=val('customKey');
+    aiCfg.customModel=val('customModel');
+    aiCfg.currency=val('currency')||'ل.س';
+    saveAiCfg();
+    closeModal();
+    if(current)render();
+    alert('تم حفظ الإعدادات بنجاح.');
+  },'حفظ الإعدادات');
+  toggleAiFields();
+}
+function toggleAiFields(){
+  const p=document.getElementById('aiProv')?.value||'gemini';
+  modalBody.querySelectorAll('.ai-g').forEach(el=>el.classList.toggle('hidden',p!=='gemini'));
+  modalBody.querySelectorAll('.ai-o').forEach(el=>el.classList.toggle('hidden',p!=='openai'));
+}
+
+function openProject(id){
+  let p=id?db.projects.find(x=>x.id===id):null;
+  openModal(p?'تعديل المشروع':'مشروع جديد',`<div class="formgrid">${field('اسم المشروع','name','text',p?.name||'')}</div>`,()=>{
+    if(!val('name'))return alert('أدخل اسم المشروع');
+    if(p)p.name=val('name');
+    else db.projects.push({id:uid(),name:val('name'),contractors:[],workers:[],invoices:[]});
+    persist(); closeModal(); p?render():renderProjects();
+  });
+}
+function editProject(){openProject(current)}
+
+function openContractor(id){
+  let p=project(), c=p.contractors.find(x=>x.id===id);
+  openModal(c?'تعديل المتعهد':'إضافة متعهد',`<div class="formgrid">
+    ${field('اسم المتعهد','name','text',c?.name||'')}
+    <div><label>نوع الأعمال</label><select name="kind">${['طيني','سيراميك','كهرباء','بلور','دهان','صحي','أخرى'].map(k=>`<option ${c?.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
+    ${field('قيمة العقد','contract','number',c?.contract||'0','min="0" step="0.01"')}
+  </div>`,()=>{
+    if(!val('name'))return alert('أدخل اسم المتعهد');
+    if(c)Object.assign(c,{name:val('name'),kind:val('kind'),contract:+val('contract')});
+    else p.contractors.push({id:uid(),name:val('name'),kind:val('kind'),contract:+val('contract'),payments:[]});
+    persist(); closeModal(); render();
+  });
+}
+function renderContractors(){
+  let a=project().contractors;
+  contractorList.innerHTML=a.length?a.map(c=>{
+    let paid=c.payments.reduce((s,x)=>s+ +x.amount,0);
+    return `<article class="card"><div class="row"><div><strong>${esc(c.name)}</strong><div class="sub">${esc(c.kind)} · قيمة العقد: ${money(c.contract)}</div></div><span class="pill">مدفوع ${money(paid)}</span></div><div class="sub">المتبقي من العقد: ${money(Math.max(0,c.contract-paid))}</div><div class="actions"><button class="btn small" onclick="showPayments('${c.id}')">الدفعات والتفاصيل</button><button class="btn secondary small" onclick="openContractor('${c.id}')">تعديل</button><button class="btn danger small" onclick="removeItem('contractors','${c.id}')">حذف</button></div></article>`;
+  }).join(''):'<div class="card empty">لا يوجد متعهدون مسجلون.</div>';
+}
+function showPayments(id){
+  let c=project().contractors.find(x=>x.id===id);
+  let paid=c.payments.reduce((s,x)=>s+ +x.amount,0);
+  openModal('حساب '+c.name,`
+    <div class="grid">
+      <div class="card"><div class="stat">قيمة العقد</div><b>${money(c.contract)}</b></div>
+      <div class="card"><div class="stat">مجموع الدفعات</div><b>${money(paid)}</b></div>
+    </div>
+    <h4>إضافة دفعة</h4>
+    <div class="formgrid">
+      ${field('تاريخ الدفعة','date','date',new Date().toISOString().slice(0,10))}
+      ${field('قيمة الدفعة','amount','number','','min="0" step="0.01"')}
+      <div class="full">${field('ملاحظات','note')}</div>
+    </div>
+    <h4>سجل الدفعات</h4>
+    ${c.payments.slice().reverse().map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #eee"><span>${esc(x.date)}<div class="sub">${esc(x.note)}</div></span><b>${money(x.amount)}</b></div>`).join('')||'<p class="muted">لا توجد دفعات بعد.</p>'}
+  `,()=>{
+    if(!val('amount')||+val('amount')<=0)return alert('أدخل قيمة صحيحة');
+    c.payments.push({id:uid(),date:val('date'),amount:+val('amount'),note:val('note')});
+    persist(); closeModal(); render();
+  });
+}
+
+function openWorker(){
+  openModal('تسجيل العمال لهذا الأسبوع',`<div class="formgrid">
+    ${field('من تاريخ','from','date',new Date().toISOString().slice(0,10))}
+    ${field('إلى تاريخ','to','date',new Date().toISOString().slice(0,10))}
+    ${field('عدد العمال','count','number','','min="0"')}
+    ${field('أجرة العامل للأسبوع','rate','number','','min="0" step="0.01"')}
+    <div class="full">${field('ملاحظات','note')}</div>
+  </div><p class="muted">يُحسب الإجمالي تلقائياً: عدد العمال × أجرة العامل للأسبوع.</p>`,()=>{
+    let count=+val('count'), rate=+val('rate');
+    if(count<=0||rate<0)return alert('أدخل عدد العمال والأجرة');
+    project().workers.push({id:uid(),from:val('from'),to:val('to'),count,rate,total:count*rate,note:val('note')});
+    persist(); closeModal(); render();
+  });
+}
+function renderWorkers(){
+  let a=project().workers;
+  workerList.innerHTML=a.length?a.slice().reverse().map(w=>`<article class="card"><div class="row"><strong>${esc(w.from)} — ${esc(w.to)}</strong><span class="pill">${w.count} عامل</span></div><div class="sub">أجرة العامل: ${money(w.rate)} · الإجمالي: <b>${money(w.total)}</b></div><div class="sub">${esc(w.note)}</div><div class="actions"><button class="btn danger small" onclick="removeItem('workers','${w.id}')">حذف</button></div></article>`).join(''):'<div class="card empty">لا توجد سجلات عمال. أضف سجل كل أسبوع.</div>';
+}
+
+/* ==== Image Compression ==== */
+function compressImage(file, maxW=1024, quality=0.72){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>resolve(reader.result);
+      img.onload=()=>{
+        const scale=Math.min(1, maxW/img.width);
+        const w=Math.round(img.width*scale), h=Math.round(img.height*scale);
+        const cv=document.createElement('canvas');
+        cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ==== AI Invoice Extraction ==== */
+const AI_PROMPT=`أنت مساعد محاسبي هندسي. اقرأ صورة الفاتورة (عربية أو إنجليزية، مطبوعة أو بخط اليد) واستخرج البيانات بصيغة JSON فقط بدون أي نص إضافي أو علامات markdown:
+{
+  "number": "رقم الفاتورة أو فارغ إذا غير موجود",
+  "date": "التاريخ بصيغة YYYY-MM-DD أو تاريخ اليوم إذا غير واضح",
+  "category": "واحدة فقط من: كهرباء | صحي | دهان | سيراميك | مواد طينية | بلور | أخرى",
+  "amount": 0,
+  "vendor": "اسم المورد أو المحل إن وجد",
+  "items": "ملخص مختصر للبنود والكميات (جرد سريع)"
+}
+مهم جداً: الحقل amount يجب أن يكون رقماً صافياً (Number) يمثل المبلغ الإجمالي النهائي للفاتورة بدون فواصل آلاف أو رمز عملة.`;
+
+function safeParseJson(txt){
+  const clean=String(txt||'').replace(/```json|```/gi,'').trim();
+  try{return JSON.parse(clean);}catch{}
+  const m=clean.match(/\{[\s\S]*\}/);
+  if(m){try{return JSON.parse(m[0]);}catch{}}
+  throw new Error('لم يتمكن الذكاء الصناعي من إرجاع بيانات منظمة.');
+}
+
+function normalizeInvoice(obj){
+  const today=new Date().toISOString().slice(0,10);
+  const cat=cats.includes(obj.category)?obj.category:'أخرى';
+  let amt=String(obj.amount??'').replace(/[^\d.,-]/g,'').replace(/,/g,'');
+  amt=parseFloat(amt);
+  if(!isFinite(amt)||amt<0)amt=0;
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(String(obj.date||'').trim())?String(obj.date).trim():today;
+  const note=[obj.vendor, obj.items].filter(Boolean).join(' — ');
+  return {
+    number:String(obj.number||'').trim()||('AUTO-'+Math.floor(Math.random()*9000+1000)),
+    date, category:cat, amount:amt, note:note.slice(0,260)
+  };
+}
+
+async function loadScript(src){
+  if(document.querySelector(`script[src="${src}"]`))return;
+  await new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=src; s.onload=res; s.onerror=()=>rej(new Error('فشل تحميل أداة OCR من الإنترنت'));
+    document.head.appendChild(s);
+  });
+}
+
+function parseArabicEnglishOCR(text){
+  const t=String(text||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const numMatch=t.match(/(?:رقم|فاتورة|invoice|no\.?|#)\s*[:\-]?\s*([A-Z0-9\-\/]+)/i);
+  const dateMatch=t.match(/(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+  const nums=[...t.matchAll(/\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?/g)]
+    .map(m=>parseFloat(m[0].replace(/,/g,'')))
+    .filter(n=>isFinite(n)&&n>0&&n<1e10);
+  const totalMatch=t.match(/(?:الإجمالي|الاجمالي|المجموع|الصافي|total|net)\s*[:\-]?\s*([\d,\.]+)/i);
+  let amount=totalMatch?parseFloat(totalMatch[1].replace(/,/g,'')):(nums.length?Math.max(...nums):0);
+  let category='أخرى';
+  if(/كهرب|سلك|كابل|مفتاح|لمبة|قاطع/.test(t))category='كهرباء';
+  else if(/صحي|ماسورة|بوري|حنفية|مغسلة|سباك/.test(t))category='صحي';
+  else if(/دهان|بويا|طلاء|معجون|برايمر/.test(t))category='دهان';
+  else if(/سيراميك|بلاط|غرانيت|رخام/.test(t))category='سيراميك';
+  else if(/اسمنت|إسمنت|رمل|حصى|بلوك|طوب|حديد|طيني/.test(t))category='مواد طينية';
+  else if(/بلور|زجاج|ألمنيوم|المينيوم|شباك/.test(t))category='بلور';
+  let date=new Date().toISOString().slice(0,10);
+  if(dateMatch){
+    const parts=dateMatch[1].split(/[\/\-]/);
+    if(parts[0].length===4)date=`${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+    else date=`${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+  }
+  return normalizeInvoice({
+    number:numMatch?numMatch[1]:'',
+    date, category, amount,
+    vendor:'', items:t.replace(/\s+/g,' ').trim().slice(0,120)
+  });
+}
+
+async function analyzeInvoiceImage(dataUrl){
+  if(!navigator.onLine)throw new Error('أنت غير متصل بالإنترنت حالياً. يمكنك إدخال الفاتورة يدوياً أو الاتصال بالإنترنت للتحليل الذكي.');
+  const base64=dataUrl.split(',')[1];
+  const mime=(dataUrl.match(/^data:([^;]+);/)||[])[1]||'image/jpeg';
+
+  if(aiCfg.provider==='gemini'){
+    if(!aiCfg.geminiKey)throw new Error('أضف مفتاح Gemini المجاني من زر «إعدادات AI» بالأعلى، أو بدّل المحرك إلى OCR محلي بدون مفتاح.');
+    const model=aiCfg.geminiModel||'gemini-3.5-flash-lite';
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiCfg.geminiKey)}`;
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        contents:[{parts:[{text:AI_PROMPT},{inline_data:{mime_type:mime,data:base64}}]}],
+        generationConfig:{temperature:0.1,response_mime_type:'application/json'}
+      })
+    });
+    const j=await r.json();
+    if(!r.ok)throw new Error(j?.error?.message||('خطأ من Gemini: '+r.status));
+    const txt=j?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    return normalizeInvoice(safeParseJson(txt));
+  }
+
+  if(aiCfg.provider==='openai'){
+    if(!aiCfg.customUrl||!aiCfg.customKey)throw new Error('أكمل إعدادات الـ API المخصص من زر «إعدادات AI».');
+    const r=await fetch(aiCfg.customUrl,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+aiCfg.customKey},
+      body:JSON.stringify({
+        model:aiCfg.customModel||'gpt-4o-mini',
+        temperature:0.1,
+        messages:[{role:'user',content:[{type:'text',text:AI_PROMPT},{type:'image_url',image_url:{url:dataUrl}}]}]
+      })
+    });
+    const j=await r.json();
+    if(!r.ok)throw new Error(j?.error?.message||('خطأ من API: '+r.status));
+    const txt=j?.choices?.[0]?.message?.content||'';
+    return normalizeInvoice(safeParseJson(txt));
+  }
+
+  // Fallback: Tesseract.js OCR (free, no key needed)
+  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  const {data}=await Tesseract.recognize(dataUrl,'ara+eng');
+  return parseArabicEnglishOCR(data?.text||'');
+}
+
+/* ==== Single Invoice Modal with AI Scan ==== */
+let singlePhotoData='';
+function openInvoice(){
+  singlePhotoData='';
+  openModal('إضافة فاتورة',`
+    <div class="aibox">
+      <strong>📷 قراءة الفاتورة بالذكاء الصناعي</strong>
+      <div class="muted" style="margin-bottom:8px">صوّر الفاتورة بالكاميرا ليتم استخراج الرقم والتاريخ والنوع والقيمة تلقائياً.</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button type="button" class="btn ai small" onclick="document.getElementById('singleCam').click()">فتح الكاميرا وتحليل</button>
+        <button type="button" class="btn secondary small" onclick="document.getElementById('singleGal').click()">اختيار صورة</button>
+        <input id="singleCam" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSingleScan(this)">
+        <input id="singleGal" type="file" accept="image/*" class="hidden" onchange="handleSingleScan(this)">
+      </div>
+      <div id="singleStatus" class="status hidden"></div>
+    </div>
+    <div class="formgrid">
+      ${field('رقم الفاتورة','number')}
+      ${field('تاريخ الفاتورة','date','date',new Date().toISOString().slice(0,10))}
+      <div><label>نوع الفاتورة</label><select name="category">${cats.map(x=>`<option>${x}</option>`).join('')}</select></div>
+      ${field('القيمة','amount','number','','min="0" step="0.01"')}
+      <div class="full">${field('اسم المورد / بنود الجرد / ملاحظات','note')}</div>
+    </div>
+    <div id="singlePreview" style="margin-top:10px"></div>
+  `,()=>{
+    if(!val('number')||!val('amount')||+val('amount')<0)return alert('أدخل رقم الفاتورة وقيمتها');
+    project().invoices.push({
+      id:uid(), number:val('number'), date:val('date'), category:val('category'),
+      amount:+val('amount'), note:val('note'), photo:singlePhotoData
+    });
+    persist(); closeModal(); render();
+  });
+}
+
+async function handleSingleScan(input){
+  const file=input.files?.[0]; if(!file)return;
+  const st=document.getElementById('singleStatus');
+  const pv=document.getElementById('singlePreview');
+  st.className='status'; st.classList.remove('hidden');
+  st.textContent='جاري ضغط الصورة وقراءة الفاتورة بالذكاء الصناعي...';
+  try{
+    singlePhotoData=await compressImage(file);
+    pv.innerHTML=`<img src="${singlePhotoData}" style="max-height:150px;border-radius:10px;border:1px solid var(--line)">`;
+    const res=await analyzeInvoiceImage(singlePhotoData);
+    modalBody.querySelector('[name="number"]').value=res.number;
+    modalBody.querySelector('[name="date"]').value=res.date;
+    modalBody.querySelector('[name="category"]').value=res.category;
+    modalBody.querySelector('[name="amount"]').value=res.amount;
+    modalBody.querySelector('[name="note"]').value=res.note;
+    st.textContent='✓ تم استخراج البيانات تلقائياً! راجع الأرقام ثم اضغط «حفظ».';
+  }catch(e){
+    st.className='status err';
+    st.textContent='تعذّر التحليل التلقائي: '+e.message;
+  }
+  input.value='';
+}
+
+/* ==== Quick Batch Inventory Modal (جرد سريع) ==== */
+function openQuickScan(){
+  scanQueue=[];
+  openModal('جرد سريع للفواتير بالكاميرا (AI)',`
+    <div class="aibox">
+      <strong>التقط فاتورة أو عدة فواتير للجرد الفوري</strong>
+      <div class="muted" style="margin-bottom:9px">المحرك الحالي: <b>${aiCfg.provider==='gemini'?'Gemini AI ('+aiCfg.geminiModel+')':(aiCfg.provider==='openai'?'API مخصص':'OCR محلي Tesseract.js')}</b> · يمكنك تغييره من زر ⚙️ إعدادات AI.</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button type="button" class="btn ai small" onclick="document.getElementById('qsCam').click()">📷 تصوير فاتورة بالكاميرا</button>
+        <button type="button" class="btn secondary small" onclick="document.getElementById('qsGal').click()">🖼️ إضافة صور من المعرض</button>
+        <input id="qsCam" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleQuickFiles(this)">
+        <input id="qsGal" type="file" accept="image/*" multiple class="hidden" onchange="handleQuickFiles(this)">
+      </div>
+      <div id="qsStatus" class="status hidden"></div>
+    </div>
+    <div id="qsTotal" class="totalbar hidden"><span>إجمالي الجرد السريع</span><b id="qsTotalVal">0</b></div>
+    <div id="qsList"><div class="empty" style="padding:18px 8px">لم تُضف صور بعد. اضغط «تصوير فاتورة بالكاميرا» للبدء.</div></div>
+  `,()=>{
+    if(!scanQueue.length)return alert('لا توجد فواتير لحفظها بعد.');
+    let added=0;
+    scanQueue.forEach(item=>{
+      const amt=parseFloat(item.amount)||0;
+      project().invoices.push({
+        id:uid(),
+        number:String(item.number||('AUTO-'+uid().slice(-4))).trim(),
+        date:item.date||new Date().toISOString().slice(0,10),
+        category:cats.includes(item.category)?item.category:'أخرى',
+        amount:amt,
+        note:String(item.note||'').trim(),
+        photo:item.photo||''
+      });
+      added++;
+    });
+    persist(); closeModal(); render();
+    alert(`تم حفظ ${added} فاتورة في المشروع بنجاح.`);
+  },'اعتماد وحفظ الكل');
+}
+
+async function handleQuickFiles(input){
+  const files=[...(input.files||[])]; if(!files.length)return;
+  const st=document.getElementById('qsStatus');
+  st.className='status'; st.classList.remove('hidden');
+  for(let i=0;i<files.length;i++){
+    st.textContent=`جاري تحليل الفاتورة ${i+1} من ${files.length}...`;
+    try{
+      const photo=await compressImage(files[i]);
+      const data=await analyzeInvoiceImage(photo);
+      scanQueue.push(Object.assign({id:uid(),photo},data));
+      renderQuickList();
+    }catch(e){
+      st.className='status err';
+      st.textContent=`تعذّر تحليل الصورة ${i+1}: ${e.message}`;
+      const photo=await compressImage(files[i]).catch(()=>'');
+      if(photo){
+        scanQueue.push({id:uid(),photo,number:'MANUAL-'+Math.floor(Math.random()*900+100),date:new Date().toISOString().slice(0,10),category:'أخرى',amount:0,note:'أدخل القيمة يدوياً'});
+        renderQuickList();
+      }
+    }
+  }
+  if(!st.classList.contains('err'))st.textContent=`✓ اكتمل التحليل! لديك الآن ${scanQueue.length} فاتورة في الجرد السريع. راجعها ثم اضغط «اعتماد وحفظ الكل».`;
+  input.value='';
+}
+
+function updateScanField(id,field,val){
+  const it=scanQueue.find(x=>x.id===id); if(!it)return;
+  it[field]=field==='amount'?(parseFloat(val)||0):val;
+  updateQuickTotal();
+}
+function removeScanItem(id){
+  scanQueue=scanQueue.filter(x=>x.id!==id);
+  renderQuickList();
+}
+function updateQuickTotal(){
+  const tot=scanQueue.reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
+  const bar=document.getElementById('qsTotal');
+  const valEl=document.getElementById('qsTotalVal');
+  if(!bar||!valEl)return;
+  bar.classList.toggle('hidden',!scanQueue.length);
+  valEl.textContent=`${scanQueue.length} فواتير · ${money(tot)}`;
+}
+function renderQuickList(){
+  const list=document.getElementById('qsList'); if(!list)return;
+  if(!scanQueue.length){
+    list.innerHTML='<div class="empty" style="padding:18px 8px">لم تُضف صور بعد.</div>';
+    updateQuickTotal(); return;
+  }
+  list.innerHTML=scanQueue.map(it=>`
+    <div class="scanitem">
+      <div class="scanhead">
+        ${it.photo?`<img class="thumb" src="${it.photo}">`:''}
+        <div style="flex:1">
+          <div class="row">
+            <strong>${esc(it.category)} · ${esc(it.number)}</strong>
+            <button type="button" class="btn danger small" onclick="removeScanItem('${it.id}')">حذف</button>
+          </div>
+          <div class="sub">${esc(it.date)}</div>
+        </div>
+      </div>
+      <div class="formgrid">
+        <div><label>رقم الفاتورة</label><input value="${esc(it.number)}" oninput="updateScanField('${it.id}','number',this.value)"></div>
+        <div><label>القيمة</label><input type="number" step="0.01" min="0" value="${esc(it.amount)}" oninput="updateScanField('${it.id}','amount',this.value)"></div>
+        <div><label>النوع</label><select onchange="updateScanField('${it.id}','category',this.value)">${cats.map(c=>`<option ${it.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label>التاريخ</label><input type="date" value="${esc(it.date)}" oninput="updateScanField('${it.id}','date',this.value)"></div>
+        <div class="full"><label>المورد / ملخص الجرد</label><input value="${esc(it.note)}" oninput="updateScanField('${it.id}','note',this.value)"></div>
+      </div>
+    </div>
+  `).join('');
+  updateQuickTotal();
+}
+
+function renderInvoices(){
+  let a=project().invoices;
+  let sums={}; a.forEach(x=>sums[x.category]=(sums[x.category]||0)+ +x.amount);
+  let totals=Object.entries(sums).map(([k,v])=>`<div class="row card"><strong>${esc(k)}</strong><b>${money(v)}</b></div>`).join('');
+  invoiceList.innerHTML=(totals?`<div class="section"><h3>مجموع الفواتير حسب النوع</h3><div class="list">${totals}</div></div>`:'')+
+    (a.length?a.slice().reverse().map(x=>`<article class="card"><div class="row"><strong>${esc(x.category)} · رقم ${esc(x.number)}</strong><span class="pill">${money(x.amount)}</span></div><div class="sub">${esc(x.date)} · ${esc(x.note)}</div><div class="actions">${x.photo?`<button class="btn secondary small" onclick="viewPhoto('${x.id}')">عرض الصورة</button>`:''}<button class="btn danger small" onclick="removeItem('invoices','${x.id}')">حذف</button></div></article>`).join(''):'<div class="card empty">لا توجد فواتير مسجلة.</div>');
+}
+function viewPhoto(id){
+  let x=project().invoices.find(i=>i.id===id);
+  openModal('صورة الفاتورة',`<img src="${x.photo}" style="width:100%;border-radius:10px">`,()=>closeModal(),'إغلاق');
+}
+function removeItem(group,id){
+  if(!confirm('هل تريد الحذف؟'))return;
+  let p=project();
+  if(group==='contractors')p.contractors=p.contractors.filter(x=>x.id!==id);
+  else p[group]=p[group].filter(x=>x.id!==id);
+  persist(); render();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));
+});
+function exportData(){
+  let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='نسخة-دفتر-المشاريع.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(e){
+  let f=e.target.files[0]; if(!f)return;
+  let r=new FileReader();
+  r.onload=()=>{
+    try{
+      let d=JSON.parse(r.result);
+      if(!Array.isArray(d.projects))throw 0;
+      db=d; persist(); goHome(); alert('تم استيراد النسخة بنجاح');
+    }catch{alert('ملف النسخة غير صالح');}
+  };
+  r.readAsText(f);
+}
+renderProjects();
+</script>
+</body>
+</html>

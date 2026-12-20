@@ -1,0 +1,11 @@
+{
+  "name": "دفتر المشاريع الهندسية",
+  "short_name": "دفتر المشاريع",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#173b35",
+  "icons": []
+}
