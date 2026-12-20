@@ -1,0 +1,8 @@
+{
+  "appId": "com.engineering.daftar",
+  "appName": "دفتر المشاريع الهندسية",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
